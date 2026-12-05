@@ -30,16 +30,19 @@ python scripts/fetch_copilot_reviews.py --pr 123 --owner OWNER --repo REPO --out
 ### Basic Usage
 
 **Fetch Copilot reviews by URL:**
+
 ```bash
 python scripts/fetch_copilot_reviews.py --pr https://github.com/cli/cli/pull/123
 ```
 
 **Fetch by PR number with owner/repo:**
+
 ```bash
 python scripts/fetch_copilot_reviews.py --pr 5788 --owner cli --repo cli
 ```
 
 **Save output to file (saved to temp/copilot-review/output.json):**
+
 ```bash
 python scripts/fetch_copilot_reviews.py --pr 123 --owner OWNER --repo REPO --output output.json
 ```
@@ -64,6 +67,7 @@ python scripts/fetch_copilot_reviews.py --pr 123 --owner OWNER --repo REPO --tok
 Pull request number or full GitHub PR URL.
 
 **Examples:**
+
 - `--pr 123`: PR number
 - `--pr https://github.com/owner/repo/pull/123`: Full URL
 
@@ -72,6 +76,7 @@ Pull request number or full GitHub PR URL.
 Repository owner username.
 
 **Example:**
+
 - `--owner cli`
 
 ### `--repo` (Required when PR is a number)
@@ -79,6 +84,7 @@ Repository owner username.
 Repository name.
 
 **Example:**
+
 - `--repo cli`
 
 ### `--token` (Optional)
@@ -86,6 +92,7 @@ Repository name.
 GitHub authentication token. Defaults to `GITHUB_TOKEN` environment variable.
 
 **Example:**
+
 - `--token "ghp_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"`
 
 ### `--output` (Optional)
@@ -93,6 +100,7 @@ GitHub authentication token. Defaults to `GITHUB_TOKEN` environment variable.
 Output filename. The file is saved to `temp/copilot-review/` directory within the current working directory. Defaults to stdout.
 
 **Example:**
+
 - `--output reviews.json` (saved to `temp/copilot-review/reviews.json`)
 
 ## Authentication Setup
@@ -111,6 +119,7 @@ export GITHUB_TOKEN="ghp_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
 ```
 
 Or pass token via command line:
+
 ```bash
 python scripts/fetch_copilot_reviews.py --pr 123 --owner OWNER --repo REPO --token "ghp_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
 ```
@@ -170,7 +179,7 @@ These patterns are combined with OR logic for robust identification.
 The script handles common errors:
 
 | Error | Message | Solution |
-|-------|---------|----------|
+| ------- | --------- | ---------- |
 | `401 Unauthorized` | Invalid or missing token | Check `GITHUB_TOKEN` or `--token` |
 | `403 Forbidden` | Rate limit exceeded | Wait and retry with authenticated request |
 | `404 Not Found` | PR/owner/repo doesn't exist | Verify owner, repo, and PR number |
@@ -179,10 +188,12 @@ The script handles common errors:
 ## Rate Limiting
 
 GitHub API rate limits:
+
 - Authenticated: 5,000 requests per hour
 - Unauthenticated: 60 requests per hour
 
 Check rate limit status:
+
 ```bash
 curl -I -H "Authorization: Bearer TOKEN" https://api.github.com/repos/owner/repo/pulls/1/reviews
 ```
@@ -192,6 +203,7 @@ curl -I -H "Authorization: Bearer TOKEN" https://api.github.com/repos/owner/repo
 ### scripts/
 
 **fetch_copilot_reviews.py**: Main script that:
+
 - Parses PR URLs and extracts owner/repo/PR number
 - Fetches reviews from GitHub REST API
 - Filters for Copilot reviews using bot detection patterns
@@ -201,6 +213,7 @@ curl -I -H "Authorization: Bearer TOKEN" https://api.github.com/repos/owner/repo
 ### references/
 
 **github-api.md**: Complete GitHub API reference including:
+
 - PR reviews endpoint documentation
 - Review comments endpoint documentation
 - Copilot identification patterns

@@ -9,21 +9,25 @@ This document provides reference information for GitHub REST API endpoints used 
 Fetch all reviews for a specified pull request.
 
 **Endpoint:**
+
 ```
 GET /repos/{owner}/{repo}/pulls/{pull_number}/reviews
 ```
 
 **Path Parameters:**
+
 - `owner` (string, required): The account owner of the repository
 - `repo` (string, required): The name of the repository
 - `pull_number` (integer, required): The pull request number
 
 **Headers:**
+
 - `Accept`: Recommended: `application/vnd.github+json`
 - `Authorization`: Bearer token with `repo` scope
 - `X-GitHub-Api-Version`: Recommended: `2022-11-28`
 
 **Example:**
+
 ```bash
 curl -L \
   -H "Accept: application/vnd.github+json" \
@@ -33,6 +37,7 @@ curl -L \
 ```
 
 **Response Schema:**
+
 ```json
 [
   {
@@ -69,6 +74,7 @@ curl -L \
 ```
 
 **Review States:**
+
 - `APPROVED`: Review approves the changes
 - `CHANGES_REQUESTED`: Review requests changes
 - `COMMENTED`: Review contains only comments (no approval or request)
@@ -80,22 +86,26 @@ curl -L \
 Fetch all review comments for a specific pull request review.
 
 **Endpoint:**
+
 ```
 GET /repos/{owner}/{repo}/pulls/{pull_number}/reviews/{review_id}/comments
 ```
 
 **Path Parameters:**
+
 - `owner` (string, required): The account owner of the repository
 - `repo` (string, required): The name of the repository
 - `pull_number` (integer, required): The pull request number
 - `review_id` (integer, required): The unique identifier of the review
 
 **Headers:**
+
 - `Accept`: Recommended: `application/vnd.github+json`
 - `Authorization`: Bearer token with `repo` scope
 - `X-GitHub-Api-Version`: Recommended: `2022-11-28`
 
 **Example:**
+
 ```bash
 curl -L \
   -H "Accept: application/vnd.github+json" \
@@ -105,6 +115,7 @@ curl -L \
 ```
 
 **Response Schema:**
+
 ```json
 [
   {
@@ -145,43 +156,53 @@ curl -L \
 GitHub Copilot reviews can be identified using the following patterns in the review `user` object:
 
 ### 1. User Type
+
 ```json
 {
   "type": "Bot"
 }
 ```
+
 GitHub App bots (including Copilot) have `type: "Bot"` in their user object, while regular users have `type: "User"`.
 
 ### 2. Login Name Patterns
 
 **GitHub App Bot Pattern:**
+
 ```json
 {
   "login": "app-name[bot]"
 }
 ```
+
 GitHub App bots have a `[bot]` suffix. Examples:
+
 - `github-actions[bot]`
 - `dependabot[bot]`
 - `copilot[bot]` (hypothetical)
 
 **Copilot-Specific Pattern:**
+
 ```json
 {
   "login": "github-copilot"
 }
 ```
+
 Copilot-related bot accounts may contain "copilot" in their login name.
 
 ### 3. Review Content
+
 ```json
 {
   "body": "@copilot This is an automated review..."
 }
 ```
+
 Reviews that mention `@copilot` may be Copilot-generated.
 
 ### Filtering Logic
+
 ```javascript
 function isCopilotReview(review) {
   const user = review.user || {};
@@ -220,10 +241,12 @@ function isCopilotReview(review) {
 Create a PAT at: GitHub Settings → Developer Settings → Personal access tokens
 
 **Required Scopes:**
+
 - `repo`: For private repositories (recommended)
 - `public_repo`: For public repositories only
 
 **Usage:**
+
 ```bash
 export GITHUB_TOKEN="ghp_xxxxxxxxxxxxxxxxx"
 # Or pass as header: Authorization: Bearer ghp_xxxxxxxxxxxxxxxxx
@@ -232,12 +255,14 @@ export GITHUB_TOKEN="ghp_xxxxxxxxxxxxxxxxx"
 ### Environment Variables
 
 The script supports the `GITHUB_TOKEN` environment variable:
+
 ```bash
 export GITHUB_TOKEN="your-token-here"
 python fetch_copilot_reviews.py --pr 123 --owner OWNER --repo REPO
 ```
 
 Or pass via command line:
+
 ```bash
 python fetch_copilot_reviews.py --pr 123 --owner OWNER --repo REPO --token "your-token-here"
 ```
@@ -246,14 +271,15 @@ python fetch_copilot_reviews.py --pr 123 --owner OWNER --repo REPO --token "your
 
 GitHub API has rate limits to prevent abuse:
 
-| Authentication | Requests per Hour |
-|----------------|-------------------|
-| Authenticated | 5,000 |
-| Unauthenticated | 60 |
+| Authentication  | Requests per Hour |
+|-----------------|-------------------|
+| Authenticated   | 5,000             |
+| Unauthenticated | 60                |
 
 ### Rate Limit Headers
 
 Responses include these headers:
+
 - `X-RateLimit-Limit`: Total requests allowed
 - `X-RateLimit-Remaining`: Requests remaining
 - `X-RateLimit-Reset`: Unix timestamp when limit resets
@@ -262,6 +288,7 @@ Responses include these headers:
 ### Handling Rate Limits
 
 If you receive a 403 Forbidden response with rate limit exceeded:
+
 ```bash
 # Check rate limit status
 curl -I -H "Authorization: Bearer TOKEN" https://api.github.com/repos/owner/repo/pulls/1/reviews
@@ -276,7 +303,7 @@ curl -I -H "Authorization: Bearer TOKEN" https://api.github.com/repos/owner/repo
 ## Error Codes
 
 | Code | Meaning | Action |
-|------|---------|--------|
+| ------ | --------- | -------- |
 | `200 OK` | Success | Process response |
 | `401 Unauthorized` | Invalid or missing token | Check token validity |
 | `403 Forbidden` | Rate limit exceeded or insufficient permissions | Check rate limit or permissions |
@@ -287,19 +314,25 @@ curl -I -H "Authorization: Bearer TOKEN" https://api.github.com/repos/owner/repo
 ## Common Issues
 
 ### Token Permission Denied
+
 ```
 Error: 403 Forbidden - Resource not accessible by integration
 ```
+
 **Solution**: Ensure your PAT has the `repo` scope or the GitHub App has repository access.
 
 ### Rate Limit Exceeded
+
 ```
 Error: 403 Forbidden - API rate limit exceeded
 ```
+
 **Solution**: Wait until `X-RateLimit-Reset` timestamp, or use authenticated requests.
 
 ### PR Not Found
+
 ```
 Error: 404 Not Found - Pull request not found
 ```
+
 **Solution**: Verify the owner, repo name, and PR number are correct.

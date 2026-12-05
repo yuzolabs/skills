@@ -1,0 +1,5 @@
+# Placeholder "Bearer YOUR-TOKEN" in the API examples of the fetch-github-copilot-reviews skill.
+2a417bf91149f81612d6f737d00d2e3332e8e455:skills/fetch-github-copilot-reviews/references/github-api.md:curl-auth-header:100
+2a417bf91149f81612d6f737d00d2e3332e8e455:skills/fetch-github-copilot-reviews/references/github-api.md:curl-auth-header:28
+dc0d064eccea04e21f7a97d14b814792efab24d0:.opencode/skills/fetch-github-copilot-reviews/references/github-api.md:curl-auth-header:100
+dc0d064eccea04e21f7a97d14b814792efab24d0:.opencode/skills/fetch-github-copilot-reviews/references/github-api.md:curl-auth-header:28

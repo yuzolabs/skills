@@ -14,21 +14,24 @@ This document outlines test cases for verifying the functionality of the `fetch_
 
 ### URL Parsing Tests
 
-**Test 1: Parse Full GitHub PR URL**
+#### Test 1: Parse Full GitHub PR URL
+
 ```bash
 # Input: Full GitHub URL
 python -c "from fetch_copilot_reviews import parse_pr_url; print(parse_pr_url('https://github.com/cli/cli/pull/5788'))"
 # Expected Output: ('cli', 'cli', 5788)
 ```
 
-**Test 2: Parse URL with www Subdomain**
+#### Test 2: Parse URL with www Subdomain
+
 ```bash
 # Input: URL with www
 python -c "from fetch_copilot_reviews import parse_pr_url; print(parse_pr_url('https://www.github.com/owner/repo/pull/123'))"
 # Expected Output: ('owner', 'repo', 123)
 ```
 
-**Test 3: Parse Non-URL Input**
+#### Test 3: Parse Non-URL Input
+
 ```bash
 # Input: Plain number
 python -c "from fetch_copilot_reviews import parse_pr_url; print(parse_pr_url('123'))"
@@ -37,7 +40,8 @@ python -c "from fetch_copilot_reviews import parse_pr_url; print(parse_pr_url('1
 
 ### Copilot Detection Tests
 
-**Test 1: Bot Type Detection**
+#### Test 1: Bot Type Detection
+
 ```python
 from fetch_copilot_reviews import is_copilot_review
 
@@ -52,7 +56,8 @@ review = {
 assert is_copilot_review(review) == True
 ```
 
-**Test 2: Copilot Login Detection**
+#### Test 2: Copilot Login Detection
+
 ```python
 review = {
     "user": {
@@ -65,7 +70,8 @@ review = {
 assert is_copilot_review(review) == True
 ```
 
-**Test 3: Bot Suffix Detection**
+#### Test 3: Bot Suffix Detection
+
 ```python
 review = {
     "user": {
@@ -78,7 +84,8 @@ review = {
 assert is_copilot_review(review) == True
 ```
 
-**Test 4: Regular User Not Detected**
+#### Test 4: Regular User Not Detected
+
 ```python
 review = {
     "user": {
@@ -95,21 +102,24 @@ assert is_copilot_review(review) == False
 
 ### API Authentication Tests
 
-**Test 1: Valid Token**
+#### Test 1: Valid Token
+
 ```bash
 export GITHUB_TOKEN="valid-token"
 python scripts/fetch_copilot_reviews.py --pr 123 --owner OWNER --repo REPO
 # Expected: Fetches reviews successfully, outputs JSON
 ```
 
-**Test 2: Missing Token**
+#### Test 2: Missing Token
+
 ```bash
 unset GITHUB_TOKEN
 python scripts/fetch_copilot_reviews.py --pr 123 --owner OWNER --repo REPO --token ""
 # Expected: Error message "GitHub token not provided", exit code 1
 ```
 
-**Test 3: Invalid Token**
+#### Test 3: Invalid Token
+
 ```bash
 export GITHUB_TOKEN="invalid-token"
 python scripts/fetch_copilot_reviews.py --pr 123 --owner OWNER --repo REPO
@@ -118,28 +128,32 @@ python scripts/fetch_copilot_reviews.py --pr 123 --owner OWNER --repo REPO
 
 ### PR Fetching Tests
 
-**Test 1: Fetch by Number**
+#### Test 1: Fetch by Number
+
 ```bash
 export GITHUB_TOKEN="valid-token"
 python scripts/fetch_copilot_reviews.py --pr 123 --owner cli --repo cli
 # Expected: Fetches PR #123 from cli/cli, outputs JSON
 ```
 
-**Test 2: Fetch by URL**
+#### Test 2: Fetch by URL
+
 ```bash
 export GITHUB_TOKEN="valid-token"
 python scripts/fetch_copilot_reviews.py --pr https://github.com/cli/cli/pull/5788
 # Expected: Fetches PR #5788 from cli/cli, outputs JSON
 ```
 
-**Test 3: Non-Existent PR**
+#### Test 3: Non-Existent PR
+
 ```bash
 export GITHUB_TOKEN="valid-token"
 python scripts/fetch_copilot_reviews.py --pr 999999999 --owner cli --repo cli
 # Expected: Error message "Not Found. PR 999999999 not found in cli/cli.", exit code 1
 ```
 
-**Test 4: Non-Existent Repository**
+#### Test 4: Non-Existent Repository
+
 ```bash
 export GITHUB_TOKEN="valid-token"
 python scripts/fetch_copilot_reviews.py --pr 123 --owner nonexistentowner --repo nonexistentrepo
@@ -148,21 +162,24 @@ python scripts/fetch_copilot_reviews.py --pr 123 --owner nonexistentowner --repo
 
 ### Output Format Tests
 
-**Test 1: JSON Output to stdout**
+#### Test 1: JSON Output to stdout
+
 ```bash
 export GITHUB_TOKEN="valid-token"
 python scripts/fetch_copilot_reviews.py --pr 123 --owner OWNER --repo REPO
 # Expected: Valid JSON printed to stdout
 ```
 
-**Test 2: JSON Output to File**
+#### Test 2: JSON Output to File
+
 ```bash
 export GITHUB_TOKEN="valid-token"
 python scripts/fetch_copilot_reviews.py --pr 123 --owner OWNER --repo REPO --output output.json
 # Expected: output.json created with valid JSON, message "Output saved to output.json"
 ```
 
-**Test 3: Output Schema Verification**
+#### Test 3: Output Schema Verification
+
 ```bash
 export GITHUB_TOKEN="valid-token"
 python scripts/fetch_copilot_reviews.py --pr 123 --owner OWNER --repo REPO --output output.json
@@ -172,7 +189,8 @@ python -c "import json; data = json.load(open('output.json')); assert 'pr' in da
 
 ### Copilot Filtering Tests
 
-**Test 1: Filter Bot Reviews**
+#### Test 1: Filter Bot Reviews
+
 ```bash
 # Use a PR that has bot reviews
 export GITHUB_TOKEN="valid-token"
@@ -180,7 +198,8 @@ python scripts/fetch_copilot_reviews.py --pr 123 --owner OWNER --repo REPO
 # Expected: copilot_reviews array contains only reviews with user.type == "Bot" or login containing "copilot"/"[bot]"
 ```
 
-**Test 2: Filter with Case-Insensitive Login**
+#### Test 2: Filter with Case-Insensitive Login
+
 ```bash
 # Test case-insensitive login matching
 export GITHUB_TOKEN="valid-token"
@@ -192,21 +211,24 @@ python scripts/fetch_copilot_reviews.py --pr 123 --owner OWNER --repo REPO
 
 ### HTTP Error Tests
 
-**Test 1: Handle 401 Unauthorized**
+#### Test 1: Handle 401 Unauthorized
+
 ```bash
 export GITHUB_TOKEN="invalid-token"
 python scripts/fetch_copilot_reviews.py --pr 123 --owner OWNER --repo REPO
 # Expected: Error message "Unauthorized. Check your GitHub token.", exit code 1
 ```
 
-**Test 2: Handle 404 Not Found**
+#### Test 2: Handle 404 Not Found
+
 ```bash
 export GITHUB_TOKEN="valid-token"
 python scripts/fetch_copilot_reviews.py --pr 999999999 --owner OWNER --repo REPO
 # Expected: Error message "Not Found. PR 999999999 not found in OWNER/REPO.", exit code 1
 ```
 
-**Test 3: Handle 403 Forbidden (Rate Limit)**
+#### Test 3: Handle 403 Forbidden (Rate Limit)
+
 ```bash
 # Trigger rate limit by making many requests (or mock this)
 export GITHUB_TOKEN="valid-token"
@@ -216,7 +238,8 @@ python scripts/fetch_copilot_reviews.py --pr 123 --owner OWNER --repo REPO
 
 ### Network Error Tests
 
-**Test 1: Handle Connection Error**
+#### Test 1: Handle Connection Error
+
 ```bash
 # Disable internet connection or use unreachable endpoint
 export GITHUB_TOKEN="valid-token"

@@ -107,6 +107,8 @@ def fetch_reviews(owner: str, repo: str, pr_number: int, use_gh_cli: bool, token
 
         req = urllib.request.Request(url, headers=headers)
         try:
+            # The scheme and host are fixed to https://api.github.com, so file:// URLs cannot be passed.
+            # nosemgrep: python.lang.security.audit.dynamic-urllib-use-detected.dynamic-urllib-use-detected
             with urllib.request.urlopen(req) as response:
                 data = json.loads(response.read().decode("utf-8"))
                 return data
@@ -183,6 +185,8 @@ def fetch_review_comments(
 
         req = urllib.request.Request(url, headers=headers)
         try:
+            # The scheme and host are fixed to https://api.github.com, so file:// URLs cannot be passed.
+            # nosemgrep: python.lang.security.audit.dynamic-urllib-use-detected.dynamic-urllib-use-detected
             with urllib.request.urlopen(req) as response:
                 return json.loads(response.read().decode("utf-8"))
         except urllib.error.HTTPError as e:
